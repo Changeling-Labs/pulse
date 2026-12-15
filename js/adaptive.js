@@ -225,7 +225,7 @@ export function adaptiveDailyPlan({
     return {
       ...base,
       goal: goalDef,
-      reason: 'A balanced start while Pulse learns your history.',
+      reason: 'A balanced start — it adapts as you log.',
       lighter: false,
       usualKind: null,
       gaps: null,

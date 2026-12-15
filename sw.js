@@ -1,4 +1,4 @@
-const CACHE = 'pulse-v38';
+const CACHE = 'pulse-v39';
 const ASSETS = [
   './',
   './index.html',

@@ -528,3 +528,14 @@ export function roundPayloads(session, round, exerciseIds, { date, groupId }) {
     })
     .filter(Boolean);
 }
+
+// First unticked movement index in a round, or -1 when the round has no
+// items. When every movement is ticked, fall back to 0 so guidance never
+// points at nothing — the round is ready to complete.
+export function nextItemIndex(checkedSet, count) {
+  if (!count || count <= 0) return -1;
+  for (let i = 0; i < count; i++) {
+    if (!checkedSet.has(i)) return i;
+  }
+  return 0;
+}

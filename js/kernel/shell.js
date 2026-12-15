@@ -52,6 +52,10 @@ export function registerTab(name, def) { registry.set(name, def); }
 export function registerInit(fn) { inits.push(fn); }
 
 export function switchTab(tab) {
+  // A live session overlay is modal: bottom-nav taps must not re-render the
+  // page underneath it. The overlay's own End / Close controls are the exit.
+  const overlay = document.getElementById('quick-overlay');
+  if (overlay?.classList.contains('open')) return undefined;
   state.tab = tab;
   setActiveNav(tab);
   return renderTab(tab);

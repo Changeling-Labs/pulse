@@ -33,8 +33,8 @@ const hasAnyValue = d => !!d && (
   !!String(d.note ?? '').trim()
 );
 
-const sleepText = v => (Number.isFinite(v) ? `${Number.isInteger(v) ? v : v.toFixed(1)}h` : '—');
-const rhrText = v => (Number.isFinite(v) ? `${Math.round(v)} bpm` : '—');
+const sleepText = v => (Number.isFinite(v) ? `${Number.isInteger(v) ? v : v.toFixed(1)}h` : '— hours');
+const rhrText = v => (Number.isFinite(v) ? `${Math.round(v)} bpm` : '— bpm');
 const weightText = v => (Number.isFinite(v) ? displayWeight(v, state.unit) : '—');
 
 // The input edits in display units; storage stays in pounds.
@@ -120,7 +120,7 @@ function checkinCard(dateLabelText, isToday) {
       </div>
 
       ${metricRow('sleepHours', 'Sleep', 'last night', sleepText(draft.sleepHours))}
-      ${metricRow('restingHr', 'Resting HR', 'on waking', rhrText(draft.restingHr))}
+      ${metricRow('restingHr', 'Resting HR', "on waking · don't know? leave it — it's optional", rhrText(draft.restingHr))}
       ${weightRow()}
 
       <div class="recover-block">

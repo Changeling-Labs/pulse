@@ -25,7 +25,7 @@ import { track } from '../../analytics.js';
 import {
   TIME_OPTIONS, FOCUS, LEVELS, EQUIPMENT, IMPACT,
   focusById, levelById, equipmentById, impactById,
-  buildSession, describeSession, roundPayloads, dailyPlan,
+  buildSession, describeSession, roundPayloads, dailyPlan, nextItemIndex,
 } from '../../movements.js';
 
 const PREFS_KEY = 'moveQuick';
@@ -164,7 +164,7 @@ function overlayHtml() {
   <div class="quick-panel" id="quick-panel" tabindex="-1" role="document">
     <div class="quick-head">
       <span class="quick-kicker" id="quick-kicker">Quick session</span>
-      <button type="button" class="interval-x" onclick="closeQuickOverlay()" aria-label="Close">✕</button>
+      <button type="button" class="interval-x" onclick="closeQuickOverlay()" aria-label="Close without saving">✕</button>
     </div>
     <div class="quick-name" id="quick-name">Just move</div>
 
@@ -180,9 +180,9 @@ function overlayHtml() {
       </div>
       <div class="quick-actions">
         <button type="button" class="interval-btn primary" id="quick-complete" onclick="completeQuickRound()">Complete round</button>
-        <button type="button" class="interval-btn danger" onclick="endQuickSession()">End</button>
+        <button type="button" class="interval-btn danger" onclick="endQuickSession()">End session</button>
       </div>
-      <div class="quick-note">Ticked movements are saved together as this round's circuit.</div>
+      <div class="quick-note" id="quick-next"></div>
     </div>
 
     <div id="quick-done" class="hidden">
@@ -388,6 +388,24 @@ function renderRound() {
   for (let i = 0; i < session.items.length; i++) {
     setItemDone(i, checked.has(i));
   }
+  updateNextHint();
+}
+
+// One line of guidance so a first-timer never has to guess the next tap:
+// which movement is next, and that ticked movements save together.
+function updateNextHint() {
+  const el = document.getElementById('quick-next');
+  if (!el || !session) return;
+  const next = nextItemIndex(checked, session.items.length);
+  if (next < 0) {
+    el.textContent = '';
+    return;
+  }
+  const item = session.items[next];
+  const amount = item.kind === 'reps' ? `${item.target} reps` : `${item.target}s`;
+  el.textContent = checked.size === session.items.length
+    ? 'All ticked — tap Complete round to save this round.'
+    : `Up next: ${item.name} · ${amount}. Tick it when done; ticked movements save together as this round's circuit.`;
 }
 
 function setItemDone(i, done) {
@@ -410,6 +428,7 @@ window.toggleQuickItem = function(i) {
   if (itemTimerIndex === i) stopItemTimer(true);
   document.getElementById('quick-round').textContent =
     `Round ${round} of ${session.rounds} · ${checked.size}/${session.items.length} ticked`;
+  updateNextHint();
 };
 
 // ── Per-movement hold timer ────────────────────────────────
