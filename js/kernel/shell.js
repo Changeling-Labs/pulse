@@ -7,6 +7,7 @@
 // extended, labelled action. renderTab hides it otherwise.
 
 import { openDB, migrateExerciseMetrics, migrateExercisePatterns, seedIfEmpty, getExercises, getEquipment, getPref } from '../db.js';
+import { normalizeEnabledModules } from '../fuel.js';
 
 // ── State ──────────────────────────────────────────────────
 export let state = {
@@ -25,6 +26,7 @@ export let state = {
   programmeSession: null,   // programme session currently loaded in the planner
   trendRange: '12w',        // 4w | 12w | 1y
   restSeconds: 90,
+  enabledModules: { fuel: true, log: true, recover: true }, // hidden modules keep their data; Progress/Settings pinned
   fuelMyth: null,          // non-null after "show me another" — otherwise the daily card
   plannerWorkout: [
     {
@@ -56,9 +58,31 @@ export function switchTab(tab) {
   // page underneath it. The overlay's own End / Close controls are the exit.
   const overlay = document.getElementById('quick-overlay');
   if (overlay?.classList.contains('open')) return undefined;
+  // Hidden modules are out of the nav; refuse programmatic switches too so a
+  // stale link/FAB can never land the user on a tab they turned off.
+  if (state.enabledModules && state.enabledModules[tab] === false) return undefined;
   state.tab = tab;
   setActiveNav(tab);
   return renderTab(tab);
+}
+
+// Hide/show bottom-nav entries for disabled modules. Progress and Settings
+// are never in enabledModules, so they stay visible by construction.
+export function applyEnabledModules(modules) {
+  state.enabledModules = normalizeEnabledModules(modules);
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const tab = btn.dataset.tab;
+    if (tab in state.enabledModules) {
+      btn.classList.toggle('hidden', state.enabledModules[tab] === false);
+    }
+  });
+  // If the current tab just got hidden, fall back to the first visible tab.
+  if (state.enabledModules[state.tab] === false) {
+    const fallback = ['log', 'fuel', 'recover', 'progress']
+      .find(t => state.enabledModules[t] !== false) || 'progress';
+    state.tab = fallback;
+    setActiveNav(fallback);
+  }
 }
 
 function setActiveNav(tab) {
@@ -116,10 +140,15 @@ export async function boot() {
   state.moveGoal = await getPref('moveGoal', 'move');
   state.trendRange = await getPref('trendRange', '12w');
   state.restSeconds = await getPref('restSeconds', 90);
+  state.enabledModules = normalizeEnabledModules(await getPref('enabledModules', null));
 
   for (const init of inits) await init();
 
-  await renderTab('log');
-  setActiveNav('log');
+  // Boot on the first visible tab (Move may be turned off).
+  const bootTab = ['log', 'fuel', 'recover', 'progress']
+    .find(t => state.enabledModules[t] !== false) || 'progress';
+  await renderTab(bootTab);
+  setActiveNav(bootTab);
   setupNav();
+  applyEnabledModules(state.enabledModules);
 }

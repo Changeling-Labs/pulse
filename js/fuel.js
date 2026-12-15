@@ -54,6 +54,53 @@ export const WHOLE_FOOD_META = Object.freeze({
   processed: { label: 'Processed', hint: 'Mostly processed' },
 });
 
+// ── Simple meal log (v2.27.0) ──────────────────────────────
+// The two-tap path: "Did you eat?" + a quality tap (good / better / best).
+// A simple entry carries no portions and no macros — it records awareness,
+// not intake. Portion entries remain the detailed path one tap deeper.
+export const MEAL_QUALITIES = Object.freeze(['good', 'better', 'best']);
+
+export const MEAL_QUALITY_META = Object.freeze({
+  good: { label: 'Good', hint: 'Ate — fuel in the tank' },
+  better: { label: 'Better', hint: 'Solid choices most of the plate' },
+  best: { label: 'Best', hint: 'Whole foods, protein covered' },
+});
+
+export function isSimpleMealLog(log) {
+  return !!log && log.entryKind === 'simple';
+}
+
+export function mealQualityLabel(value) {
+  return MEAL_QUALITIES.includes(value) ? MEAL_QUALITY_META[value].label : null;
+}
+
+export function mealQualityCounts(logs = []) {
+  const counts = { good: 0, better: 0, best: 0 };
+  for (const log of logs || []) {
+    if (isSimpleMealLog(log) && MEAL_QUALITIES.includes(log.mealQuality)) {
+      counts[log.mealQuality] += 1;
+    }
+  }
+  return counts;
+}
+
+// ── Module toggles (v2.27.0) ───────────────────────────────
+// Which habit modules are shown in the nav. Progress and Settings are
+// pinned on (hiding recovery/history or the way back in would strand the
+// user); only Fuel, Move (tab id `log`) and Recover can be turned off.
+// Pure pref logic so shell + settings share one normalization.
+export const TOGGLEABLE_MODULES = Object.freeze(['fuel', 'log', 'recover']);
+export const DEFAULT_ENABLED_MODULES = Object.freeze({ fuel: true, log: true, recover: true });
+
+export function normalizeEnabledModules(value) {
+  const out = { ...DEFAULT_ENABLED_MODULES };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const key of TOGGLEABLE_MODULES) {
+    if (typeof value[key] === 'boolean') out[key] = value[key];
+  }
+  return out;
+}
+
 // Weighted share used by the daily card and weekly guide. A mixed meal counts
 // as half whole; that is deliberately a rough summary, not a nutrient score.
 export function wholeFoodScore(value) {

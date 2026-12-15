@@ -1,5 +1,5 @@
 // ── Pulse Settings tab ─────────────────────────────────────
-import { state, renderTab, registerTab } from '../kernel/shell.js';
+import { state, renderTab, registerTab, applyEnabledModules } from '../kernel/shell.js';
 import {
   getExercises, getPref, setPref,
   getSets, getFuelLogs, getWaterLogs, getRecoveryLogs,
@@ -14,6 +14,9 @@ import { setsCsv, fuelCsv, waterCsv, recoveryCsv, weeklyMarkdown, mondayOf } fro
 import { downloadText } from '../download.js';
 import { localDateStr } from '../dates.js';
 import { primeAudio, cue, audioStatus } from '../cues.js';
+import { normalizeEnabledModules, TOGGLEABLE_MODULES } from '../fuel.js';
+
+const MODULE_LABELS = { fuel: 'Fuel — food & drink', log: 'Move — workouts', recover: 'Recover — sleep & soreness' };
 
 // ── Cloud Sync card ────────────────────────────────────────
 // Sign-in is an emailed code, not a magic link. An installed iOS web app has
@@ -165,9 +168,23 @@ function syncCardHtml(status) {
 // ── Settings ───────────────────────────────────────────────
 async function renderSettings(el) {
   const syncStatus = await getSyncStatus();
+  const enabled = normalizeEnabledModules(state.enabledModules);
+  const modulesCard = `<div class="card-label" style="margin-bottom:8px">What to track</div>
+    <div class="card">
+      <div class="setting-sub" style="margin-bottom:10px">Turn off what you don't use. Progress and Settings always stay. Turning one off hides it — your logged data is kept.</div>
+      ${TOGGLEABLE_MODULES.map(key => `
+      <div class="setting-row">
+        <div><div class="setting-label">${MODULE_LABELS[key]}</div></div>
+        <label class="module-switch">
+          <input type="checkbox" ${enabled[key] ? 'checked' : ''} onchange="setModuleEnabled('${key}', this.checked)" aria-label="${MODULE_LABELS[key]}" />
+          <span>${enabled[key] ? 'On' : 'Off'}</span>
+        </label>
+      </div>`).join('')}
+    </div>`;
   const syncCard = `<div class="card-label" style="margin-bottom:8px">Cloud Sync</div>
     <div class="card" id="sync-card">${syncCardHtml(syncStatus)}</div>`;
   el.innerHTML = `
+    ${modulesCard}
     ${syncCard}
     <div class="card-label" style="margin-bottom:8px">Preferences</div>
     <div class="card">
@@ -356,6 +373,16 @@ function renderPlateEditor() {
 }
 
 window.setUnit = async function(val) { state.unit = val; await setPref('unit', val); };
+window.setModuleEnabled = async function(key, on) {
+  if (!TOGGLEABLE_MODULES.includes(key)) return;
+  const next = normalizeEnabledModules({ ...state.enabledModules, [key]: !!on });
+  // Never hide everything: keep at least one habit tab reachable.
+  if (!next.fuel && !next.log && !next.recover) return;
+  state.enabledModules = next;
+  await setPref('enabledModules', next);
+  applyEnabledModules(next);
+  await renderTab('settings');
+};
 window.setBarWeight = async function(val) {
   const n = parseFloat(val); if (isNaN(n)) return;
   state.equipment.barWeight = n;

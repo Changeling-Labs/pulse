@@ -2,7 +2,7 @@
 import { localDateStr } from './dates.js';
 import { inferPattern, isPattern } from './patterns.js';
 import {
-  COMPONENT_KEYS, PORTION_SIZES, WHOLE_FOOD_LEVELS,
+  COMPONENT_KEYS, PORTION_SIZES, WHOLE_FOOD_LEVELS, MEAL_QUALITIES,
   normalizeMealComponents, calcMealComponents, handPortionsFromComponents,
 } from './fuel.js';
 
@@ -135,6 +135,17 @@ export function normalizeFuelLog(raw = {}) {
   log.isWholeFood = wholeFoodLevel === 'whole';
   log.notes = typeof log.notes === 'string' ? log.notes : '';
 
+  // Simple entries (v2.27.0): ate + quality only. entryKind is explicit so
+  // readers never guess; a portion entry keeps the derived macros above.
+  // An invalid quality is preserved (not defaulted) so validation can reject
+  // it loudly instead of silently saving a wrong tap.
+  if (log.entryKind === 'simple') {
+    log.mealQuality = typeof log.mealQuality === 'string' ? log.mealQuality : null;
+  } else {
+    log.entryKind = 'portion';
+    log.mealQuality = MEAL_QUALITIES.includes(log.mealQuality) ? log.mealQuality : null;
+  }
+
   return log;
 }
 
@@ -180,6 +191,9 @@ export function validateFuelLog(log = {}) {
   for (const key of FUEL_LOG_KEYS) {
     const n = Number(portions[key]);
     if (!Number.isInteger(n) || n < 0 || n > 50) return { ok: false, error: `handPortions.${key} must be a whole number between 0 and 50.` };
+  }
+  if (log.entryKind === 'simple' && !MEAL_QUALITIES.includes(log.mealQuality)) {
+    return { ok: false, error: `mealQuality must be one of ${MEAL_QUALITIES.join(', ')} for a simple entry.` };
   }
   return { ok: true };
 }

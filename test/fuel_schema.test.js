@@ -42,9 +42,9 @@ const LEGACY_LOG = {
   notes: 'old shape',
 };
 
-test('normalizeFuelLog passes a valid new-shape log through unchanged', () => {
+test('normalizeFuelLog passes a valid new-shape log through unchanged (plus entryKind/mealQuality defaults)', () => {
   const out = normalizeFuelLog(NEW_LOG);
-  assert.deepEqual(out, NEW_LOG);
+  assert.deepEqual(out, { ...NEW_LOG, entryKind: 'portion', mealQuality: null });
 });
 
 test('normalizeFuelLog fills defaults for a sparse record', () => {

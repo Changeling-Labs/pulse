@@ -6,7 +6,7 @@ Pulse is a local-first health app for the three habits that change healthspan: *
 
 **Try it:** https://changelinglabs.com/pulse/ · **Install:** open it in your browser and add it to your home screen. After the first load it works completely offline.
 
-Status: shipped and actively developed — **v2.26.1**, 298 tests, Lighthouse 95/100/100 (zoom is intentionally disabled for app-like gestures). MIT licensed.
+Status: shipped and actively developed — **v2.27.0**, 305 tests, Lighthouse 95/100/100 (zoom is intentionally disabled for app-like gestures). MIT licensed.
 
 ## Why people use it
 
@@ -135,6 +135,7 @@ Note for AI Coding Agents and Developers: follow the execution steps sequentiall
 - [x] **Fuel: category × size logging (v2.25.0)** — the Log Fuel modal now asks how much, separately from what. Protein, vegetables, carbs and fat are independent rows; each defaults to its common hand size but can be thumb, palm, cupped or fist. One row per category keeps logging to a few taps, and a mixed dish is estimated by total component, not by individual pieces. Added a “How portions work” guide, whole-food-share naming, and a v5 backup migration that keeps old `handPortions` data intact.
 - [x] **Fuel: largest-first sizes + mixed whole food (v2.26.0)** — size chips now run Fist → Cupped → Palm → Thumb. The whole-food question is three-way: Whole, Mixed or Processed. The daily whole-food share and weekly guide weight whole = 1, mixed = 0.5, processed = 0; the legacy boolean is still derived for older readers. Backup version 6.
 - [x] **First-run fixes (v2.26.1)** — bottom-nav taps no longer switch tabs underneath an open session; the session shows an “Up next” hint and labels End session / Close without saving; first-run reason drops the unexplained “Pulse learns” line; the programmes badge matches the Programs tab; empty Recover steppers show “— hours” / “— bpm” and Resting HR notes it can be left blank.
+- [x] **Simple Fuel + module toggles (v2.27.0)** — Fuel now opens on “Did you eat?” with a Good / Better / Best tap that saves immediately (entryKind `simple`, zero macros); hand portions sit one tap deeper (“Add portions instead”). Settings gains “What to track”: Fuel / Move / Recover can each be turned off (nav hides, data kept, at least one stays on); Progress and Settings are pinned. First-run copy no longer needs the portion vocabulary to log a meal.
 - [ ] Integrations & Export: Notion, Apple Health, and Strava (needs OAuth; deferred with 5.3).
 - [ ] Native Mobile Packages: optional Capacitor/Ionic wrappers.
 

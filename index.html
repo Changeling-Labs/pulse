@@ -134,13 +134,26 @@
   </div>
 </div>
 
-<!-- Fuel modal: hand-portion estimator + whole-food flag -->
+<!-- Fuel modal: simple ate+quality path by default; hand portions one tap deeper -->
 <div class="modal-overlay" id="fuel-modal" role="dialog" aria-modal="true" aria-label="Log fuel" aria-hidden="true">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div class="modal-title" id="fuel-modal-title">Log fuel</div>
-    <p class="fuel-modal-hint">Rough estimate. Pick a size for what was on the plate — zero is fine.</p>
+    <p class="fuel-modal-hint" id="fuel-modal-hint">Did you eat? Tap how it was — that's enough.</p>
 
+    <div id="simple-meal-block">
+      <div class="metric-head"><span class="metric-label">Did you eat?</span></div>
+      <div class="mode-toggle" role="group" aria-label="Meal quality" id="simple-meal-quality">
+        <button type="button" class="mode-btn" data-quality="good" aria-pressed="false" onclick="tapSimpleMeal('good')">Good</button>
+        <button type="button" class="mode-btn" data-quality="better" aria-pressed="false" onclick="tapSimpleMeal('better')">Better</button>
+        <button type="button" class="mode-btn" data-quality="best" aria-pressed="false" onclick="tapSimpleMeal('best')">Best</button>
+      </div>
+      <p class="fuel-modal-hint" id="simple-meal-hint" aria-live="polite">Good — ate, fuel in the tank. Better — solid choices. Best — whole foods, protein covered.</p>
+      <button type="button" class="btn btn-ghost btn-full" onclick="openPortionMeal()">Add portions instead</button>
+    </div>
+
+    <div id="portion-meal-block" class="hidden">
+      <button type="button" class="btn btn-ghost" onclick="backToSimpleMeal()">← Just “did you eat?”</button>
     <div class="metric-block">
       <div class="metric-head">
         <span class="metric-label">Hand portions</span>
@@ -249,10 +262,11 @@
       <label for="fuel-notes">Notes</label>
       <input type="text" id="fuel-notes" placeholder="Optional" />
     </div>
+    </div>
 
     <div style="display:flex;gap:10px;margin-top:20px">
       <button class="btn btn-full" onclick="closeFuelModal()">Cancel</button>
-      <button class="btn btn-primary btn-full" onclick="submitFuelLog()">Save</button>
+      <button class="btn btn-primary btn-full" id="fuel-submit" onclick="submitFuelEntry()">Save</button>
     </div>
   </div>
 </div>

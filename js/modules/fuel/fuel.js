@@ -11,6 +11,7 @@ import {
   getDailyMythCard, getRandomMythCard,
   MEAL_TEMPLATES, PORTION_KEYS, PORTION_SIZES, PORTION_EXAMPLES,
   SIZE_META, COMPONENT_KEYS, WHOLE_FOOD_LEVELS, WHOLE_FOOD_META,
+  MEAL_QUALITIES, MEAL_QUALITY_META, isSimpleMealLog, mealQualityLabel,
   normalizeMealComponents, calcMealComponents, componentsFromHandPortions,
   describeComponents, describePortions, weeklyHandPortions, wholeFoodScore,
 } from '../../fuel.js';
@@ -195,6 +196,7 @@ async function renderFuel(el) {
   const myth = state.fuelMyth || getDailyMythCard(today);
 
   const portionText = l => {
+    if (isSimpleMealLog(l)) return `Ate · ${mealQualityLabel(l.mealQuality) || 'logged'}`;
     const hasComponents = COMPONENT_KEYS.some(key => l.components?.[key]?.count > 0);
     return hasComponents ? describeComponents(l.components) : 'note only';
   };
@@ -260,20 +262,21 @@ async function renderFuel(el) {
     </div>
 
     <div class="card">
-      <div class="card-label">Today's fuel${logs.length ? ` · ${Math.round(calories)} kcal` : ''}</div>
+      <div class="card-label">Today's fuel${logs.some(l => l.proteinGrams > 0) ? ` · ${Math.round(calories)} kcal` : ''}</div>
       ${logs.length === 0
-        ? '<div class="empty"><div class="icon">🥗</div><p>Nothing logged yet. Tap “Log fuel” to estimate your first meal.</p></div>'
+        ? '<div class="empty"><div class="icon">🥗</div><p>Nothing logged yet. Tap “Log fuel” — “did you eat?” is enough to start.</p></div>'
         : logs.map(l => `
             <div class="fuel-row" data-id="${l.id}">
               <div>
-                <div class="fuel-name">${new Date(l.timestamp).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${wholeFoodBadge(l)}</div>
+                <div class="fuel-name">${new Date(l.timestamp).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${isSimpleMealLog(l) ? '' : wholeFoodBadge(l)}</div>
                 <div class="fuel-detail">${portionText(l)}${l.notes ? ` · ${l.notes}` : ''}</div>
               </div>
               <div style="display:flex;align-items:center;gap:10px">
+                ${isSimpleMealLog(l) ? '' : `
                 <div style="text-align:right">
                   <div class="log-weight">${Math.round(l.proteinGrams)} g</div>
                   <div class="fuel-detail">${Math.round(l.calories)} kcal</div>
-                </div>
+                </div>`}
                 <button class="btn btn-ghost" style="padding:4px;font-size:18px;color:var(--text-3)" onclick="deleteFuelEntry('${l.id}')" aria-label="Delete entry">✕</button>
               </div>
             </div>`).join('')}
@@ -282,10 +285,67 @@ async function renderFuel(el) {
     ${shoppingCardHtml(allLogs, today)}`;
 }
 
-// ── Fuel modal: category × size estimator ──────────────────
+// ── Fuel modal: simple path by default, portions one tap deeper ──
 let fuelComponents = normalizeMealComponents();
 let fuelWholeFoodLevel = 'whole';
 let guideTrapReady = false;
+let fuelMode = 'simple'; // 'simple' | 'portion'
+let simpleQuality = null;
+
+function setFuelMode(mode) {
+  fuelMode = mode === 'portion' ? 'portion' : 'simple';
+  const simple = document.getElementById('simple-meal-block');
+  const portion = document.getElementById('portion-meal-block');
+  const hint = document.getElementById('fuel-modal-hint');
+  if (simple) simple.classList.toggle('hidden', fuelMode !== 'simple');
+  if (portion) portion.classList.toggle('hidden', fuelMode !== 'portion');
+  if (hint) {
+    hint.textContent = fuelMode === 'simple'
+      ? "Did you eat? Tap how it was — that's enough."
+      : 'Rough estimate. Pick a size for what was on the plate — zero is fine.';
+  }
+  document.querySelectorAll('#simple-meal-quality .mode-btn').forEach(btn => {
+    const active = btn.dataset.quality === simpleQuality;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  const submit = document.getElementById('fuel-submit');
+  if (submit) submit.disabled = fuelMode === 'simple' && !simpleQuality;
+}
+
+window.openPortionMeal = function() {
+  setFuelMode('portion');
+  renderFuelEstimate();
+};
+
+window.backToSimpleMeal = function() {
+  setFuelMode('simple');
+};
+
+// The simple path saves on the quality tap itself — ate + one tap, done.
+window.tapSimpleMeal = async function(quality) {
+  if (!MEAL_QUALITIES.includes(quality)) return;
+  simpleQuality = quality;
+  setFuelMode('simple');
+  const hintEl = document.getElementById('simple-meal-hint');
+  const meta = MEAL_QUALITY_META[quality];
+  if (hintEl && meta) hintEl.textContent = `${meta.label} — ${meta.hint}. Saved.`;
+  try {
+    await addFuelLog({
+      timestamp: new Date().toISOString(),
+      date: todayStr(),
+      entryKind: 'simple',
+      mealQuality: quality,
+      notes: '',
+    });
+    track('meal-logged');
+  } catch (err) {
+    handleSaveError(err);
+    return;
+  }
+  window.closeFuelModal();
+  await renderTab('fuel');
+};
 
 function componentDetail(key, entry) {
   const size = SIZE_META[entry.size];
@@ -344,20 +404,24 @@ function renderFuelEstimate() {
   document.getElementById('fuel-whole-hint').textContent = hint.hint;
 }
 
-function openFuelModalWith(components, wholeFoodLevel, note = '') {
+function openFuelModalWith(components, wholeFoodLevel, note = '', mode = 'portion') {
   fuelComponents = normalizeMealComponents(components);
   fuelWholeFoodLevel = WHOLE_FOOD_LEVELS.includes(wholeFoodLevel) ? wholeFoodLevel : 'whole';
   document.getElementById('fuel-notes').value = note;
   renderFuelEstimate();
+  setFuelMode(mode);
   const modal = document.getElementById('fuel-modal');
   trapDialog(modal, () => window.closeFuelModal());
   openDialog(modal, {
-    initialFocus: () => document.querySelector('#fuel-modal .component-stepper button:last-child'),
+    initialFocus: () => fuelMode === 'portion'
+      ? document.querySelector('#fuel-modal .component-stepper button:last-child')
+      : document.querySelector('#simple-meal-quality .mode-btn'),
   });
 }
 
 window.openFuelModal = function() {
-  openFuelModalWith(null, 'whole', '');
+  simpleQuality = null;
+  openFuelModalWith(null, 'whole', '', 'simple');
 };
 
 window.openFuelTemplate = function(id) {
@@ -407,7 +471,12 @@ window.closePortionGuide = function() {
   closeDialog(document.getElementById('portion-guide-modal'));
 };
 
-window.submitFuelLog = async function() {
+window.submitFuelEntry = async function() {
+  if (fuelMode === 'simple') {
+    if (!simpleQuality) { alert('Tap Good, Better or Best first.'); return; }
+    await window.tapSimpleMeal(simpleQuality);
+    return;
+  }
   const anyPortion = COMPONENT_KEYS.some(key => fuelComponents[key].count > 0);
   const notes = document.getElementById('fuel-notes').value.trim();
   if (!anyPortion && !notes) { alert('Tap + on a food or add a note.'); return; }
@@ -416,6 +485,7 @@ window.submitFuelLog = async function() {
     await addFuelLog({
       timestamp: new Date().toISOString(),
       date: todayStr(),
+      entryKind: 'portion',
       components: Object.fromEntries(COMPONENT_KEYS.map(key => [key, { ...fuelComponents[key] }])),
       wholeFoodLevel: fuelWholeFoodLevel,
       notes,
@@ -428,6 +498,9 @@ window.submitFuelLog = async function() {
   window.closeFuelModal();
   await renderTab('fuel');
 };
+
+// Back-compat name: older inline handlers / tests reference submitFuelLog.
+window.submitFuelLog = window.submitFuelEntry;
 
 window.deleteFuelEntry = async function(id) {
   if (!confirm('Delete this fuel entry?')) return;
