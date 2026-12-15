@@ -134,7 +134,7 @@
   </div>
 </div>
 
-<!-- Fuel modal: simple ate+quality path by default; hand portions one tap deeper -->
+<!-- Fuel modal: simple ate+quality only (v2.28.0). Portion UI parked in code (js/fuel.js + fuel.js handlers), data kept. -->
 <div class="modal-overlay" id="fuel-modal" role="dialog" aria-modal="true" aria-label="Log fuel" aria-hidden="true">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -149,119 +149,11 @@
         <button type="button" class="mode-btn" data-quality="best" aria-pressed="false" onclick="tapSimpleMeal('best')">Best</button>
       </div>
       <p class="fuel-modal-hint" id="simple-meal-hint" aria-live="polite">Good — ate, fuel in the tank. Better — solid choices. Best — whole foods, protein covered.</p>
-      <button type="button" class="btn btn-ghost btn-full" onclick="openPortionMeal()">Add portions instead</button>
     </div>
 
-    <div id="portion-meal-block" class="hidden">
-      <button type="button" class="btn btn-ghost" onclick="backToSimpleMeal()">← Just “did you eat?”</button>
-    <div class="metric-block">
-      <div class="metric-head">
-        <span class="metric-label">Hand portions</span>
-        <button type="button" class="btn btn-ghost portion-guide-link" onclick="openPortionGuide()">How portions work</button>
-      </div>
-
-      <div class="component-list">
-        <div class="component-row protein" data-component="protein">
-          <div class="component-head">
-            <div class="component-copy">
-              <div class="component-name">Protein</div>
-              <div class="component-examples">steak · fish · yoghurt · beans</div>
-            </div>
-            <div class="component-stepper">
-              <button type="button" onclick="adjustPortion('protein', -1)" aria-label="Fewer protein portions">−</button>
-              <span class="component-count" id="portion-protein" aria-live="polite" aria-atomic="true">0</span>
-              <button type="button" onclick="adjustPortion('protein', 1)" aria-label="More protein portions">+</button>
-            </div>
-          </div>
-          <div class="size-selector" role="group" aria-label="Protein portion size">
-            <button type="button" class="size-chip" data-size="fist" aria-pressed="false" onclick="setPortionSize('protein', 'fist')"><span class="size-hand" aria-hidden="true">✊</span><span>Fist</span></button>
-            <button type="button" class="size-chip" data-size="cupped" aria-pressed="false" onclick="setPortionSize('protein', 'cupped')"><span class="size-hand" aria-hidden="true">🫴</span><span>Cupped</span></button>
-            <button type="button" class="size-chip active" data-size="palm" aria-pressed="true" onclick="setPortionSize('protein', 'palm')"><span class="size-hand" aria-hidden="true">🖐️</span><span>Palm</span></button>
-            <button type="button" class="size-chip" data-size="thumb" aria-pressed="false" onclick="setPortionSize('protein', 'thumb')"><span class="size-hand" aria-hidden="true">👍</span><span>Thumb</span></button>
-          </div>
-          <div class="component-detail" id="portion-detail-protein">Palm ≈ 25 g protein</div>
-        </div>
-
-        <div class="component-row veg" data-component="veg">
-          <div class="component-head">
-            <div class="component-copy">
-              <div class="component-name">Vegetables</div>
-              <div class="component-examples">salad · broccoli · greens</div>
-            </div>
-            <div class="component-stepper">
-              <button type="button" onclick="adjustPortion('veg', -1)" aria-label="Fewer vegetable portions">−</button>
-              <span class="component-count" id="portion-veg" aria-live="polite" aria-atomic="true">0</span>
-              <button type="button" onclick="adjustPortion('veg', 1)" aria-label="More vegetable portions">+</button>
-            </div>
-          </div>
-          <div class="size-selector" role="group" aria-label="Vegetable portion size">
-            <button type="button" class="size-chip active" data-size="fist" aria-pressed="true" onclick="setPortionSize('veg', 'fist')"><span class="size-hand" aria-hidden="true">✊</span><span>Fist</span></button>
-            <button type="button" class="size-chip" data-size="cupped" aria-pressed="false" onclick="setPortionSize('veg', 'cupped')"><span class="size-hand" aria-hidden="true">🫴</span><span>Cupped</span></button>
-            <button type="button" class="size-chip" data-size="palm" aria-pressed="false" onclick="setPortionSize('veg', 'palm')"><span class="size-hand" aria-hidden="true">🖐️</span><span>Palm</span></button>
-            <button type="button" class="size-chip" data-size="thumb" aria-pressed="false" onclick="setPortionSize('veg', 'thumb')"><span class="size-hand" aria-hidden="true">👍</span><span>Thumb</span></button>
-          </div>
-          <div class="component-detail" id="portion-detail-veg">Fist ≈ 1 veg portion</div>
-        </div>
-
-        <div class="component-row carbs" data-component="carbs">
-          <div class="component-head">
-            <div class="component-copy">
-              <div class="component-name">Carbs</div>
-              <div class="component-examples">rice · oats · bread · fruit</div>
-            </div>
-            <div class="component-stepper">
-              <button type="button" onclick="adjustPortion('carbs', -1)" aria-label="Fewer carb portions">−</button>
-              <span class="component-count" id="portion-carbs" aria-live="polite" aria-atomic="true">0</span>
-              <button type="button" onclick="adjustPortion('carbs', 1)" aria-label="More carb portions">+</button>
-            </div>
-          </div>
-          <div class="size-selector" role="group" aria-label="Carb portion size">
-            <button type="button" class="size-chip" data-size="fist" aria-pressed="false" onclick="setPortionSize('carbs', 'fist')"><span class="size-hand" aria-hidden="true">✊</span><span>Fist</span></button>
-            <button type="button" class="size-chip active" data-size="cupped" aria-pressed="true" onclick="setPortionSize('carbs', 'cupped')"><span class="size-hand" aria-hidden="true">🫴</span><span>Cupped</span></button>
-            <button type="button" class="size-chip" data-size="palm" aria-pressed="false" onclick="setPortionSize('carbs', 'palm')"><span class="size-hand" aria-hidden="true">🖐️</span><span>Palm</span></button>
-            <button type="button" class="size-chip" data-size="thumb" aria-pressed="false" onclick="setPortionSize('carbs', 'thumb')"><span class="size-hand" aria-hidden="true">👍</span><span>Thumb</span></button>
-          </div>
-          <div class="component-detail" id="portion-detail-carbs">Cupped ≈ 15 g carbs</div>
-        </div>
-
-        <div class="component-row fat" data-component="fat">
-          <div class="component-head">
-            <div class="component-copy">
-              <div class="component-name">Fat</div>
-              <div class="component-examples">oil · butter · nuts · avocado</div>
-            </div>
-            <div class="component-stepper">
-              <button type="button" onclick="adjustPortion('fat', -1)" aria-label="Fewer fat portions">−</button>
-              <span class="component-count" id="portion-fat" aria-live="polite" aria-atomic="true">0</span>
-              <button type="button" onclick="adjustPortion('fat', 1)" aria-label="More fat portions">+</button>
-            </div>
-          </div>
-          <div class="size-selector" role="group" aria-label="Fat portion size">
-            <button type="button" class="size-chip" data-size="fist" aria-pressed="false" onclick="setPortionSize('fat', 'fist')"><span class="size-hand" aria-hidden="true">✊</span><span>Fist</span></button>
-            <button type="button" class="size-chip" data-size="cupped" aria-pressed="false" onclick="setPortionSize('fat', 'cupped')"><span class="size-hand" aria-hidden="true">🫴</span><span>Cupped</span></button>
-            <button type="button" class="size-chip" data-size="palm" aria-pressed="false" onclick="setPortionSize('fat', 'palm')"><span class="size-hand" aria-hidden="true">🖐️</span><span>Palm</span></button>
-            <button type="button" class="size-chip active" data-size="thumb" aria-pressed="true" onclick="setPortionSize('fat', 'thumb')"><span class="size-hand" aria-hidden="true">👍</span><span>Thumb</span></button>
-          </div>
-          <div class="component-detail" id="portion-detail-fat">Thumb ≈ 10 g fat</div>
-        </div>
-      </div>
-
-      <div class="fuel-estimate" id="fuel-estimate" aria-live="polite" aria-atomic="true">Tap + on the foods that were on the plate.</div>
-    </div>
-
-    <div class="metric-block">
-      <div class="metric-head"><span class="metric-label">Whole food?</span><span class="metric-unit" id="fuel-whole-hint">Mostly whole</span></div>
-      <div class="mode-toggle" role="group" aria-label="Whole food level">
-        <button type="button" class="mode-btn active" data-whole-level="whole" aria-pressed="true" onclick="setFuelWholeFoodLevel('whole')">Whole</button>
-        <button type="button" class="mode-btn" data-whole-level="mixed" aria-pressed="false" onclick="setFuelWholeFoodLevel('mixed')">Mixed</button>
-        <button type="button" class="mode-btn" data-whole-level="processed" aria-pressed="false" onclick="setFuelWholeFoodLevel('processed')">Processed</button>
-      </div>
-    </div>
-
-    <div class="form-row">
+    <div class="form-row" id="simple-notes-row">
       <label for="fuel-notes">Notes</label>
       <input type="text" id="fuel-notes" placeholder="Optional" />
-    </div>
     </div>
 
     <div style="display:flex;gap:10px;margin-top:20px">

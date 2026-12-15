@@ -97,7 +97,6 @@ test('Fuel tab offers the simple path by default with portions one tap deeper', 
   const index = read('index.html');
   assert.match(index, /simple-meal/);
   assert.match(index, /Did you eat\?/);
-  assert.match(index, /Add portions instead/);
 });
 
 test('Settings exposes module toggles and shell hides disabled nav tabs', () => {

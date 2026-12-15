@@ -11,7 +11,7 @@ import {
   getDailyMythCard, getRandomMythCard,
   MEAL_TEMPLATES, PORTION_KEYS, PORTION_SIZES, PORTION_EXAMPLES,
   SIZE_META, COMPONENT_KEYS, WHOLE_FOOD_LEVELS, WHOLE_FOOD_META,
-  MEAL_QUALITIES, MEAL_QUALITY_META, isSimpleMealLog, mealQualityLabel,
+  MEAL_QUALITIES, MEAL_QUALITY_META, isSimpleMealLog, mealQualityLabel, mealQualityCounts,
   normalizeMealComponents, calcMealComponents, componentsFromHandPortions,
   describeComponents, describePortions, weeklyHandPortions, wholeFoodScore,
 } from '../../fuel.js';
@@ -167,29 +167,23 @@ function shoppingCardHtml(allLogs, today) {
 
 async function renderFuel(el) {
   const today = todayStr();
-  const [allLogs, water, proteinTarget] = await Promise.all([
+  const [allLogs, water] = await Promise.all([
     getFuelLogs(),
     getWaterLog(today),
-    getPref('proteinTarget', 140),
   ]);
   const logs = allLogs.filter(log => log.date === today);
   logs.sort((a, b) => b.timestamp.localeCompare(a.timestamp));   // newest first
 
-  const protein = logs.reduce((sum, l) => sum + l.proteinGrams, 0);
-  const calories = logs.reduce((sum, l) => sum + l.calories, 0);
-  const whole = logs.filter(l => l.wholeFoodLevel === 'whole').length;
-  const mixed = logs.filter(l => l.wholeFoodLevel === 'mixed').length;
-  const processed = logs.filter(l => l.wholeFoodLevel === 'processed').length;
-  const qualityPct = logs.length
-    ? Math.round((logs.reduce((sum, l) => sum + wholeFoodScore(l.wholeFoodLevel), 0) / logs.length) * 100)
-    : null;
-  const qualityBreakdown = [
-    `${whole} whole`,
-    mixed ? `${mixed} mixed` : '',
-    processed ? `${processed} processed` : '',
+  // Simple-only Fuel (v2.28.0): the tab summarizes ate taps + quality mix.
+  // Legacy portion entries still list below; protein/templates/guide are
+  // parked with the portion UI (code + data kept, nothing deleted).
+  const simpleLogs = logs.filter(isSimpleMealLog);
+  const counts = mealQualityCounts(simpleLogs);
+  const qualityLine = [
+    counts.best ? `${counts.best} best` : '',
+    counts.better ? `${counts.better} better` : '',
+    counts.good ? `${counts.good} good` : '',
   ].filter(Boolean).join(' · ');
-  const proteinPct = Math.min(100, Math.round((protein / proteinTarget) * 100));
-  const proteinRemaining = Math.max(0, Math.round(proteinTarget) - Math.round(protein));
   const waterPct = Math.min(100, Math.round((water.glasses / WATER_TARGET) * 100));
   waterGlasses = water.glasses;
 
@@ -212,26 +206,15 @@ async function renderFuel(el) {
     <div class="card" style="margin-bottom:12px">
       <div class="card-head fuel-today-head">
         <div class="card-label">Today · ${new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</div>
-        <select class="fuel-target-select" onchange="setProteinTarget(this.value)" aria-label="Protein target">
-          ${PROTEIN_TARGET_OPTIONS.map(t => `<option value="${t}" ${Number(proteinTarget) === t ? 'selected' : ''}>${t} g protein</option>`).join('')}
-        </select>
       </div>
 
       <div class="protein-summary">
-        ${proteinRingHtml(proteinPct)}
         <div class="protein-copy">
-          <div class="protein-title">Protein</div>
-          <div class="protein-numbers"><b>${Math.round(protein)}</b> / ${proteinTarget} g</div>
-          <div class="protein-hint">${proteinPct >= 100 ? 'Target reached' : `${proteinRemaining} g to go`}</div>
+          <div class="protein-title">Ate ${logs.length} time${logs.length === 1 ? '' : 's'} today</div>
+          <div class="protein-hint">${logs.length === 0
+            ? 'Nothing logged yet — tap Log fuel when you eat.'
+            : qualityLine || 'Logged.'}</div>
         </div>
-      </div>
-
-      <div class="meter-block quality-block">
-        <div class="meter-head">
-          <span><span class="meter-icon" aria-hidden="true">🌿</span>Whole-food share</span>
-          <span><b>${qualityPct === null ? '—' : qualityPct + '%'}</b>${logs.length ? ` · ${qualityBreakdown}` : ' · nothing logged yet'}</span>
-        </div>
-        <div class="meter"><div class="meter-fill quality" style="width:${qualityPct ?? 0}%"></div></div>
       </div>
 
       <div class="meter-block water-block" style="margin-bottom:0">
@@ -250,8 +233,6 @@ async function renderFuel(el) {
       </div>
     </div>
 
-    ${templatesCardHtml()}
-
     <div class="myth-card">
       <div class="myth-badge">Myth Buster</div>
       <div class="myth-text">“${myth.myth}”</div>
@@ -262,7 +243,7 @@ async function renderFuel(el) {
     </div>
 
     <div class="card">
-      <div class="card-label">Today's fuel${logs.some(l => l.proteinGrams > 0) ? ` · ${Math.round(calories)} kcal` : ''}</div>
+      <div class="card-label">Today's fuel</div>
       ${logs.length === 0
         ? '<div class="empty"><div class="icon">🥗</div><p>Nothing logged yet. Tap “Log fuel” — “did you eat?” is enough to start.</p></div>'
         : logs.map(l => `
@@ -272,20 +253,15 @@ async function renderFuel(el) {
                 <div class="fuel-detail">${portionText(l)}${l.notes ? ` · ${l.notes}` : ''}</div>
               </div>
               <div style="display:flex;align-items:center;gap:10px">
-                ${isSimpleMealLog(l) ? '' : `
-                <div style="text-align:right">
-                  <div class="log-weight">${Math.round(l.proteinGrams)} g</div>
-                  <div class="fuel-detail">${Math.round(l.calories)} kcal</div>
-                </div>`}
                 <button class="btn btn-ghost" style="padding:4px;font-size:18px;color:var(--text-3)" onclick="deleteFuelEntry('${l.id}')" aria-label="Delete entry">✕</button>
               </div>
             </div>`).join('')}
-    </div>
-
-    ${shoppingCardHtml(allLogs, today)}`;
+    </div>`;
 }
 
-// ── Fuel modal: simple path by default, portions one tap deeper ──
+// Simple-only Fuel (v2.28.0): the modal is ate + quality. Portion handlers
+// below are PARKED (kept working for a future depth level; no UI reaches
+// them). submitFuelEntry therefore always takes the simple path.
 let fuelComponents = normalizeMealComponents();
 let fuelWholeFoodLevel = 'whole';
 let guideTrapReady = false;
@@ -293,24 +269,19 @@ let fuelMode = 'simple'; // 'simple' | 'portion'
 let simpleQuality = null;
 
 function setFuelMode(mode) {
-  fuelMode = mode === 'portion' ? 'portion' : 'simple';
-  const simple = document.getElementById('simple-meal-block');
-  const portion = document.getElementById('portion-meal-block');
+  // Portions are parked (v2.28.0): any request falls back to simple. The
+  // portion elements no longer exist in index.html, so park code must not
+  // touch them — only the quality buttons + submit state.
+  fuelMode = 'simple';
   const hint = document.getElementById('fuel-modal-hint');
-  if (simple) simple.classList.toggle('hidden', fuelMode !== 'simple');
-  if (portion) portion.classList.toggle('hidden', fuelMode !== 'portion');
-  if (hint) {
-    hint.textContent = fuelMode === 'simple'
-      ? "Did you eat? Tap how it was — that's enough."
-      : 'Rough estimate. Pick a size for what was on the plate — zero is fine.';
-  }
+  if (hint) hint.textContent = "Did you eat? Tap how it was — that's enough.";
   document.querySelectorAll('#simple-meal-quality .mode-btn').forEach(btn => {
     const active = btn.dataset.quality === simpleQuality;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
   const submit = document.getElementById('fuel-submit');
-  if (submit) submit.disabled = fuelMode === 'simple' && !simpleQuality;
+  if (submit) submit.disabled = !simpleQuality;
 }
 
 window.openPortionMeal = function() {
@@ -323,6 +294,7 @@ window.backToSimpleMeal = function() {
 };
 
 // The simple path saves on the quality tap itself — ate + one tap, done.
+// Notes typed before the tap ride along on the entry.
 window.tapSimpleMeal = async function(quality) {
   if (!MEAL_QUALITIES.includes(quality)) return;
   simpleQuality = quality;
@@ -330,13 +302,15 @@ window.tapSimpleMeal = async function(quality) {
   const hintEl = document.getElementById('simple-meal-hint');
   const meta = MEAL_QUALITY_META[quality];
   if (hintEl && meta) hintEl.textContent = `${meta.label} — ${meta.hint}. Saved.`;
+  const notesEl = document.getElementById('fuel-notes');
+  const notes = notesEl ? notesEl.value.trim() : '';
   try {
     await addFuelLog({
       timestamp: new Date().toISOString(),
       date: todayStr(),
       entryKind: 'simple',
       mealQuality: quality,
-      notes: '',
+      notes,
     });
     track('meal-logged');
   } catch (err) {
@@ -404,18 +378,16 @@ function renderFuelEstimate() {
   document.getElementById('fuel-whole-hint').textContent = hint.hint;
 }
 
-function openFuelModalWith(components, wholeFoodLevel, note = '', mode = 'portion') {
+function openFuelModalWith(components, wholeFoodLevel, note = '', mode = 'simple') {
+  // Parked portion plumbing stays callable but never leaves simple mode.
   fuelComponents = normalizeMealComponents(components);
   fuelWholeFoodLevel = WHOLE_FOOD_LEVELS.includes(wholeFoodLevel) ? wholeFoodLevel : 'whole';
   document.getElementById('fuel-notes').value = note;
-  renderFuelEstimate();
-  setFuelMode(mode);
+  setFuelMode('simple');
   const modal = document.getElementById('fuel-modal');
   trapDialog(modal, () => window.closeFuelModal());
   openDialog(modal, {
-    initialFocus: () => fuelMode === 'portion'
-      ? document.querySelector('#fuel-modal .component-stepper button:last-child')
-      : document.querySelector('#simple-meal-quality .mode-btn'),
+    initialFocus: () => document.querySelector('#simple-meal-quality .mode-btn'),
   });
 }
 
@@ -472,8 +444,10 @@ window.closePortionGuide = function() {
 };
 
 window.submitFuelEntry = async function() {
-  if (fuelMode === 'simple') {
-    if (!simpleQuality) { alert('Tap Good, Better or Best first.'); return; }
+  // Simple-only (v2.28.0): Save mirrors the quality tap. The portion branch
+  // is parked below — unreachable while fuelMode is pinned to simple.
+  if (!simpleQuality) { alert('Tap Good, Better or Best first.'); return; }
+  if (fuelMode !== 'portion') {
     await window.tapSimpleMeal(simpleQuality);
     return;
   }
