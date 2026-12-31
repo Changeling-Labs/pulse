@@ -90,7 +90,7 @@ function show() {
     </div>
     <div class="install-hint-actions">
       ${hasPrompt ? '<button type="button" class="btn btn-primary install-hint-action">Install</button>' : ''}
-      <button type="button" class="btn btn-ghost install-hint-dismiss" aria-label="Dismiss install hint">Not now</button>
+      <button type="button" class="btn btn-ghost install-hint-dismiss" aria-label="Not now — dismiss the install hint">Not now</button>
     </div>`;
   document.body.appendChild(hintEl);
 
