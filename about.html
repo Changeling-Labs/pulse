@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulse — free offline strength and movement log</title>
+  <meta name="description" content="A free, local-first workout app: a ten-minute daily session, a one-tap food check-in and a recovery check-in. No account, no subscription, no tracking." />
+  <meta name="theme-color" content="#0B111E" />
+  <link rel="canonical" href="https://changelinglabs.com/pulse/about.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Pulse — free offline strength and movement log" />
+  <meta property="og:description" content="A free, local-first workout app: a ten-minute daily session, a one-tap food check-in and a recovery check-in. No account, no subscription, no tracking." />
+  <meta property="og:url" content="https://changelinglabs.com/pulse/about.html" />
+  <meta property="og:image" content="https://changelinglabs.com/icons/lockup.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Pulse",
+    "url": "https://changelinglabs.com/pulse/",
+    "description": "Free strength and movement log that works offline: a ten-minute daily session, a one-tap food check-in and a recovery check-in. No account, no subscription, your data stays on your device.",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Web (installable PWA)",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/license/mit",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "Changeling Labs", "url": "https://changelinglabs.com/" }
+  }
+  </script>
+  <style>
+    :root {
+      --brand: #0056D2;
+      --brand-hi: #3D7BE0;
+      --glow: #00F5FF;
+      --bg: #0B111E;
+      --surface: #141D30;
+      --surface-2: #1B2540;
+      --border: rgba(158, 196, 255, 0.11);
+      --border-md: rgba(158, 196, 255, 0.22);
+      --text: #F3F6FE;
+      --text-2: #A4B1C6;
+      --text-3: #8296AD;
+      --font-display: 'Barlow Condensed', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 12% -12%, rgba(0, 86, 210, 0.38), transparent 60%),
+        radial-gradient(700px 340px at 100% 0%, rgba(0, 245, 255, 0.09), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+    a { color: var(--glow); }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .brand img { display: block; }
+    .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: 0.02em; }
+    .hdr-cta {
+      display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 10px;
+      border: 1px solid var(--border-md); color: var(--text); text-decoration: none;
+      font-size: 0.86rem; font-weight: 600; background: rgba(20, 29, 48, 0.6);
+    }
+    .hdr-cta:hover { border-color: var(--glow); }
+
+    .hero { padding: 46px 0 8px; }
+    .eyebrow { margin: 0; color: var(--glow); font-size: 0.76rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+    h1 {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(2.7rem, 9vw, 4.6rem); line-height: 0.96; letter-spacing: -0.005em;
+      margin: 14px 0 20px; max-width: 14ch;
+    }
+    .lede { font-size: clamp(1.05rem, 2.4vw, 1.22rem); color: var(--text-2); max-width: 46rem; margin: 0 0 6px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; border: 1px solid transparent; transition: filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--brand-hi), var(--brand)); color: #fff; box-shadow: 0 8px 28px rgba(0, 86, 210, 0.35); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost { border-color: var(--border-md); color: var(--text); background: rgba(20, 29, 48, 0.65); }
+    .btn-ghost:hover { border-color: var(--glow); }
+    .fineprint { color: var(--text-3); font-size: 0.84rem; margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 24px 0 0; padding: 0; }
+    .chips li {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(20, 29, 48, 0.55); color: var(--text-2); font-size: 0.8rem; white-space: nowrap;
+    }
+
+    section { padding: 50px 0 4px; }
+    h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.65rem, 4.4vw, 2.2rem); line-height: 1.05; margin: 0 0 10px; letter-spacing: 0.01em; }
+    h2 + p { margin-top: 0; }
+    .rule { width: 44px; height: 3px; background: var(--glow); border-radius: 2px; margin: 0 0 20px; }
+    p { margin: 0 0 14px; color: var(--text-2); }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; letter-spacing: 0.02em; }
+    .card p { margin: 0; font-size: 0.94rem; }
+    .steps { list-style: none; counter-reset: step; display: grid; gap: 18px; margin: 18px 0 0; padding: 0; }
+    .steps li { position: relative; padding-left: 48px; }
+    .steps li::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 0; top: 1px; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--brand); color: #fff; font-weight: 700; font-size: 0.9rem;
+      display: grid; place-items: center;
+    }
+    .steps h3 { margin: 0 0 4px; font-size: 1.02rem; color: var(--text); }
+    .steps p { margin: 0; }
+    ul.plain { margin: 14px 0 0; padding-left: 1.15em; display: grid; gap: 9px; color: var(--text-2); }
+    ul.plain strong { color: var(--text); }
+    details {
+      border: 1px solid var(--border); border-radius: 12px;
+      background: rgba(20, 29, 48, 0.5); padding: 0 16px; margin-bottom: 10px;
+    }
+    summary { cursor: pointer; padding: 13px 0; font-weight: 600; color: var(--text); }
+    details[open] summary { padding-bottom: 6px; }
+    details p { margin: 0 0 14px; font-size: 0.95rem; }
+    .cta-box {
+      border: 1px solid var(--border-md); border-radius: 18px; padding: 26px 24px;
+      background: linear-gradient(180deg, rgba(0, 86, 210, 0.28), rgba(20, 29, 48, 0.75));
+      display: grid; gap: 14px; justify-items: start;
+    }
+    .cta-box h2 { margin: 0; }
+    .cta-box .cta-row { margin: 0; }
+    footer { border-top: 1px solid var(--border); margin-top: 60px; padding: 22px 0 50px; color: var(--text-3); font-size: 0.85rem; }
+    footer p { margin: 0 0 6px; color: var(--text-3); }
+    footer a { color: var(--text-2); }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Pulse — open the app">
+        <img src="icons/pulse-mark.svg" alt="" width="34" height="26" />
+        <span class="brand-name">Pulse</span>
+      </a>
+      <a class="hdr-cta" href="./">Open Pulse</a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Free · Open source · Local-first</p>
+        <h1 id="hero-title">Ten minutes counts.</h1>
+        <p class="lede">Pulse is a free strength and movement log for the days you don't have a plan — no account, no subscription, no gym required. Open it, tap once, and you have a real ten-minute session on your device.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./">Open Pulse</a>
+          <a class="btn btn-ghost" href="https://github.com/Changeling-Labs/pulse" rel="noopener noreferrer">See the code on GitHub</a>
+        </div>
+        <p class="fineprint">Works offline after first load · Install straight from your browser · Nothing to sign up for</p>
+        <ul class="chips" aria-label="Pulse at a glance">
+          <li>Free forever</li>
+          <li>No account</li>
+          <li>Works offline</li>
+          <li>Data stays on your device</li>
+          <li>Open source (MIT)</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="loop-title">
+        <h2 id="loop-title">Three habits, one small daily loop</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <div class="grid3">
+          <article class="card">
+            <h3>Move</h3>
+            <p>Today's move is picked for you from a five-day cycle — full body, cardio, core, mobility, rest. Or tap <strong>Just move</strong> for a bodyweight session from 5 to 30 minutes. Lifters get the full strength log underneath: sets, a plate calculator, circuits, a rest timer and six starter programmes.</p>
+          </article>
+          <article class="card">
+            <h3>Fuel</h3>
+            <p>Not a calorie counter. One tap for whether you ate and how it went — Good, Better or Best — plus water, with a short daily myth-buster card on the side.</p>
+          </article>
+          <article class="card">
+            <h3>Recover</h3>
+            <p>A daily check-in for last night's sleep, soreness (Fresh to Wrecked) and resting heart rate, with 7- and 30-day averages and two guided wind-down routines.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="start-title">
+        <h2 id="start-title">Built for people who aren't sure where to start</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <p>Pulse defaults to a ten-minute session with no equipment, no plan and no gym. The 6-week beginner progression is three short sessions a week, and the daily move always says why it chose what it chose — "Full body today — you haven't pulled in 20 days" — and lets you skip it. If you lift already, the full log is one tab away: PRs, plate maths, programmes, circuits, trends.</p>
+        <p>No scores. No shame. Insights are descriptive: no readiness score, no injury prediction, no medical advice.</p>
+      </section>
+
+      <section aria-labelledby="free-title">
+        <h2 id="free-title">Why it's free</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <p>The behaviours that prevent the biggest causes of death are the ones subscription wellness apps charge for. Pulse exists to be the free, open-source, local-first version: it will never paywall your own history, sell your attention or ship your data. Logging, history, exports and generated sessions are free, and the code is on GitHub under the MIT licence.</p>
+      </section>
+
+      <section aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <ol class="steps">
+          <li>
+            <h3>Open it (or install it)</h3>
+            <p>Go to changelinglabs.com/pulse on your phone or computer. Accept Chrome's install prompt, or on iPhone tap Share → Add to Home Screen. After the first load it works with no signal.</p>
+          </li>
+          <li>
+            <h3>Do today's move</h3>
+            <p>Tap the session card — or choose <em>Just move</em> and set your time, focus, level and equipment. Tick each exercise you did; every completed round saves as a circuit.</p>
+          </li>
+          <li>
+            <h3>Check in once a day</h3>
+            <p>Tap whether you ate. In the morning, fill in Recover: sleep, soreness, resting heart rate. Pulse shows the trend; it never grades you.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="inside-title">
+        <h2 id="inside-title">What's inside</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <ul class="plain">
+          <li><strong>Six starter programmes</strong> — 6-week beginner, 3-day full body, 4-day upper/lower, 2-day full body, push/pull/legs and a 5×5 strength base with a lighter middle week.</li>
+          <li><strong>Adaptive daily sessions</strong> — one line explains the choice, and it swaps in mobility when your latest check-in says you're wrecked. You can always do the usual session instead.</li>
+          <li><strong>Intervals and mobility</strong> — Tabata, EMOM, 30/30, 40/20, a custom builder and static hold routines, with audio and vibration cues.</li>
+          <li><strong>Records and trends</strong> — per-metric PRs, weekly tonnage, a consistency heatmap, body weight and body-signal trends. Descriptive only: no targets, no projections.</li>
+          <li><strong>Your data, yours</strong> — full JSON backup, one-click CSV snapshots and a weekly Markdown note, always.</li>
+          <li><strong>Optional cloud sync</strong> — email-code sign-in if you want the same log on two devices. Off by default; nothing is sent until you sign in.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <details>
+          <summary>Is Pulse really free?</summary>
+          <p>Yes. Logging, history, exports and generated sessions are free, with no ads and no paid tier. The code is MIT-licensed on GitHub.</p>
+        </details>
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>No. Pulse works without one, indefinitely. Cloud sync is optional and only starts if you sign in with an email code.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>On your device, in your browser's local database (IndexedDB). Nothing is sent to a server unless you turn on cloud sync. You can back it up or export it any time.</p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>Yes. After the first load the app is cached and works with no signal — gym basements, planes and bad reception included. Install it to your home screen for the full app feel.</p>
+        </details>
+        <details>
+          <summary>Is it a calorie counter?</summary>
+          <p>No. Fuel is one tap — did you eat? — plus Good / Better / Best and water. There is no food database, no weighing and no macro targets.</p>
+        </details>
+        <details>
+          <summary>I'm not a gym person. Can I still use it?</summary>
+          <p>That's who it's built for. The default is a ten-minute session with no equipment, and the 6-week beginner programme is three short sessions a week.</p>
+        </details>
+        <details>
+          <summary>Is any of this medical advice?</summary>
+          <p>No. Pulse is general education, not medical advice: no diagnosis, no readiness score, no prediction. Check with a clinician before changing your routine.</p>
+        </details>
+        <details>
+          <summary>Can I get my data out?</summary>
+          <p>Always. Settings has a full JSON backup for restore, plus one-click CSV snapshots and a weekly Markdown note.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="cta-title">
+        <div class="cta-box">
+          <h2 id="cta-title">Open Pulse — free, no account, works offline.</h2>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./">Open Pulse</a>
+            <a class="btn btn-ghost" href="https://github.com/Changeling-Labs/pulse" rel="noopener noreferrer">Read the source</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p><a href="https://changelinglabs.com/">More free, local-first apps from Changeling Labs</a></p>
+      <p><a href="../privacy.html">Privacy Policy</a> · <a href="./">Open Pulse</a></p>
+    </footer>
+  </div>
+</body>
+</html>
