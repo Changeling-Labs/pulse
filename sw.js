@@ -1,8 +1,9 @@
-const CACHE = 'pulse-v45';
+const CACHE = 'pulse-v46';
 const ASSETS = [
   './',
   './index.html',
   './about.html',
+  './no-account-workout-log.html',
   './css/app.css',
   './js/app.js',
   './js/install.js',

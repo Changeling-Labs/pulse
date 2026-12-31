@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workout tracker without an account or a subscription — what to look for | Pulse</title>
+  <meta name="description" content="No account, no subscription: how to tell whether a workout tracker really keeps your data on your device, what to look for before you log a set — and where Pulse fits." />
+  <meta name="theme-color" content="#0B111E" />
+  <link rel="canonical" href="https://changelinglabs.com/pulse/no-account-workout-log.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="A workout tracker without an account or a subscription" />
+  <meta property="og:description" content="No account, no subscription: how to tell whether a workout tracker really keeps your data on your device — and where Pulse fits." />
+  <meta property="og:url" content="https://changelinglabs.com/pulse/no-account-workout-log.html" />
+  <meta property="og:image" content="https://changelinglabs.com/icons/lockup.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://changelinglabs.com/pulse/no-account-workout-log.html#article",
+        "headline": "A workout tracker without an account or a subscription",
+        "description": "How to tell whether a workout tracker really keeps your data on your device, what to look for before you log a set, and where Pulse fits.",
+        "datePublished": "2026-12-31",
+        "dateModified": "2026-12-31",
+        "url": "https://changelinglabs.com/pulse/no-account-workout-log.html",
+        "mainEntityOfPage": "https://changelinglabs.com/pulse/no-account-workout-log.html",
+        "author": { "@type": "Organization", "name": "Changeling Labs", "url": "https://changelinglabs.com/" },
+        "publisher": { "@type": "Organization", "name": "Changeling Labs", "url": "https://changelinglabs.com/" },
+        "about": { "@type": "SoftwareApplication", "name": "Pulse", "url": "https://changelinglabs.com/pulse/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://changelinglabs.com/pulse/no-account-workout-log.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there a workout tracker that doesn't need an account?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Pulse works without an account, indefinitely: logging, history, exports and the generated daily session are all available straight away. Optional cloud sync only starts if you sign in with an email code." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Pulse free, or is there a subscription?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Pulse is free with no ads and no paid tier. The code is on GitHub under the MIT licence." }
+          },
+          {
+            "@type": "Question",
+            "name": "Where does Pulse keep my workout data?",
+            "acceptedAnswer": { "@type": "Answer", "text": "On your own device, in your browser's local database (IndexedDB). Nothing is sent to a server unless you turn on the optional cloud sync. You can export or back up everything at any time." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Pulse work offline?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. After the first load the app is cached and keeps working with no signal. Install it to your home screen for the full app feel." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I import my old workout log from another app?",
+            "acceptedAnswer": { "@type": "Answer", "text": "You can restore a full Pulse JSON backup from Settings. There is no importer for other apps' export formats — you can keep the old export as a file, or log your key lifts going forward." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Pulse without installing anything?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open changelinglabs.com/pulse in any modern browser and start. Installing is optional; it just adds the app icon and full offline start." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --brand: #0056D2;
+      --brand-hi: #3D7BE0;
+      --glow: #00F5FF;
+      --bg: #0B111E;
+      --surface: #141D30;
+      --surface-2: #1B2540;
+      --border: rgba(158, 196, 255, 0.11);
+      --border-md: rgba(158, 196, 255, 0.22);
+      --text: #F3F6FE;
+      --text-2: #A4B1C6;
+      --text-3: #8296AD;
+      --font-display: 'Barlow Condensed', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 12% -12%, rgba(0, 86, 210, 0.38), transparent 60%),
+        radial-gradient(700px 340px at 100% 0%, rgba(0, 245, 255, 0.09), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+    a { color: var(--glow); }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .brand img { display: block; }
+    .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: 0.02em; }
+    .hdr-cta {
+      display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 10px;
+      border: 1px solid var(--border-md); color: var(--text); text-decoration: none;
+      font-size: 0.86rem; font-weight: 600; background: rgba(20, 29, 48, 0.6);
+    }
+    .hdr-cta:hover { border-color: var(--glow); }
+
+    .crumbs { margin: 18px 0 0; font-size: 0.82rem; color: var(--text-3); }
+    .crumbs a { color: var(--text-2); text-decoration: none; }
+    .crumbs a:hover { text-decoration: underline; }
+
+    .hero { padding: 34px 0 8px; }
+    .eyebrow { margin: 0; color: var(--glow); font-size: 0.76rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+    h1 {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(2.5rem, 8vw, 4.2rem); line-height: 0.98; letter-spacing: -0.005em;
+      margin: 14px 0 20px; max-width: 18ch;
+    }
+    .lede { font-size: clamp(1.05rem, 2.4vw, 1.22rem); color: var(--text-2); max-width: 46rem; margin: 0 0 6px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; border: 1px solid transparent; transition: filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--brand-hi), var(--brand)); color: #fff; box-shadow: 0 8px 28px rgba(0, 86, 210, 0.35); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost { border-color: var(--border-md); color: var(--text); background: rgba(20, 29, 48, 0.65); }
+    .btn-ghost:hover { border-color: var(--glow); }
+    .fineprint { color: var(--text-3); font-size: 0.84rem; margin: 0; }
+
+    section { padding: 50px 0 4px; }
+    h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.65rem, 4.4vw, 2.2rem); line-height: 1.05; margin: 0 0 10px; letter-spacing: 0.01em; }
+    h2 + p { margin-top: 0; }
+    h3 { color: var(--text); }
+    .rule { width: 44px; height: 3px; background: var(--glow); border-radius: 2px; margin: 0 0 20px; }
+    p { margin: 0 0 14px; color: var(--text-2); }
+    .steps { list-style: none; counter-reset: step; display: grid; gap: 18px; margin: 18px 0 0; padding: 0; }
+    .steps li { position: relative; padding-left: 48px; }
+    .steps li::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 0; top: 1px; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--brand); color: #fff; font-weight: 700; font-size: 0.9rem;
+      display: grid; place-items: center;
+    }
+    .steps h3 { margin: 0 0 4px; font-size: 1.02rem; color: var(--text); }
+    .steps p { margin: 0; }
+    ul.plain { margin: 14px 0 0; padding-left: 1.15em; display: grid; gap: 10px; color: var(--text-2); }
+    ul.plain strong { color: var(--text); }
+    ul.ticks { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; color: var(--text-2); }
+    ul.ticks li { position: relative; padding-left: 28px; }
+    ul.ticks li::before {
+      content: "✓"; position: absolute; left: 0; top: 0; color: var(--glow); font-weight: 700;
+    }
+    ul.ticks strong { color: var(--text); }
+    details {
+      border: 1px solid var(--border); border-radius: 12px;
+      background: rgba(20, 29, 48, 0.5); padding: 0 16px; margin-bottom: 10px;
+    }
+    summary { cursor: pointer; padding: 13px 0; font-weight: 600; color: var(--text); }
+    details[open] summary { padding-bottom: 6px; }
+    details p { margin: 0 0 14px; font-size: 0.95rem; }
+    .cta-box {
+      border: 1px solid var(--border-md); border-radius: 18px; padding: 26px 24px;
+      background: linear-gradient(180deg, rgba(0, 86, 210, 0.28), rgba(20, 29, 48, 0.75));
+      display: grid; gap: 14px; justify-items: start;
+    }
+    .cta-box h2 { margin: 0; }
+    .cta-box .cta-row { margin: 0; }
+    .note { font-size: 0.88rem; color: var(--text-3); }
+    footer { border-top: 1px solid var(--border); margin-top: 60px; padding: 22px 0 50px; color: var(--text-3); font-size: 0.85rem; }
+    footer p { margin: 0 0 6px; color: var(--text-3); }
+    footer a { color: var(--text-2); }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Pulse — open the app">
+        <img src="icons/pulse-mark.svg" alt="" width="34" height="26" />
+        <span class="brand-name">Pulse</span>
+      </a>
+      <a class="hdr-cta" href="./">Open Pulse</a>
+    </header>
+
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="https://changelinglabs.com/">Changeling Labs</a> / <a href="about.html">Pulse</a> / <span>Guide</span>
+    </nav>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Guide · 4 min read</p>
+        <h1 id="hero-title">A workout tracker without an account or a subscription</h1>
+        <p class="lede">Most workout apps open with a sign-up screen and end with a paywall on your own history. Here is how to tell whether a tracker is really yours — and what to look for before you log a single set.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./">Open Pulse</a>
+          <a class="btn btn-ghost" href="about.html">What Pulse is</a>
+        </div>
+        <p class="fineprint">Free · Open source (MIT) · No account · Works offline</p>
+      </section>
+
+      <section aria-labelledby="questions-title">
+        <h2 id="questions-title">Three questions to ask before you pick a tracker</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <ol class="steps">
+          <li>
+            <h3>Can I log something without handing over an email?</h3>
+            <p>Try the app before you create an account. If the first set needs a sign-up, a password or a credit card, you are renting the log, not owning it.</p>
+          </li>
+          <li>
+            <h3>Can I take my data with me?</h3>
+            <p>A good log exports in an open format — JSON for a full backup, CSV for the numbers. If the only way out is a screenshot, that is not a log; it is a lock-in.</p>
+          </li>
+          <li>
+            <h3>What happens if I stop paying?</h3>
+            <p>Check what the free tier keeps. A fair app never puts your own history behind a subscription: the entries you typed are the one thing that should always stay free.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="should-title">
+        <h2 id="should-title">What a no-account workout tracker should do</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <ul class="ticks">
+          <li><strong>Work without sign-up.</strong> Logging, history and the daily session are available straight away. Sync, if it exists at all, is optional and off by default.</li>
+          <li><strong>Keep data on your device.</strong> Your workouts are stored locally in your browser's database, and there is an obvious way to export them.</li>
+          <li><strong>Work offline.</strong> It should open in a basement gym with no reception — an installable web app (PWA) or a native app that can save a set without a server.</li>
+          <li><strong>Say what it is not.</strong> Honest limits — no calorie counting, no “readiness score”, no medical advice — beat a made-up number.</li>
+          <li><strong>Show its source.</strong> An open licence (Pulse is MIT) means the code can be read, forked and kept alive if the developer walks away.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="pulse-title">
+        <h2 id="pulse-title">Where Pulse lands on that list</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <p>Pulse is our free strength and movement log, built around exactly these rules. <a href="about.html">More about Pulse</a> if you want the long version.</p>
+        <ul class="plain">
+          <li><strong>No account</strong> — the app works indefinitely without one. Optional cloud sync uses an email code and only starts if you sign in.</li>
+          <li><strong>On your device</strong> — everything is kept in your browser's local database (IndexedDB). You can export a full JSON backup, one-click CSV snapshots and a weekly Markdown note at any time.</li>
+          <li><strong>Offline</strong> — after the first load it works with no signal. On iPhone: Share → Add to Home Screen; on Chrome: accept the install prompt.</li>
+          <li><strong>Ten minutes counts</strong> — today's move is picked for you from a five-day cycle (full body, cardio, core, mobility, rest), with a 5–30 minute bodyweight option and a full strength log underneath: sets, a plate calculator, circuits, a rest timer and six starter programmes.</li>
+          <li><strong>Free</strong> — MIT-licensed on <a href="https://github.com/Changeling-Labs/pulse" rel="noopener noreferrer">GitHub</a>, with no ads and no paid tier.</li>
+          <li><strong>Honest about limits</strong> — Fuel is a one-tap “did you eat?” check-in, not a calorie counter. Pulse gives no readiness score and is not medical advice.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="test-title">
+        <h2 id="test-title">How to test any tracker in five minutes</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <p>The same test works on Pulse and on anything else you are considering:</p>
+        <ol class="steps">
+          <li>
+            <h3>Load it, then turn on airplane mode</h3>
+            <p>After the first load, a good app still opens and still saves. Reload with no signal and log one set.</p>
+          </li>
+          <li>
+            <h3>Log one set and look for the exit</h3>
+            <p>Can you find the export without reading a help article? Is there an export at all?</p>
+          </li>
+          <li>
+            <h3>Find the price page</h3>
+            <p>What does the free plan include, and what does it hide? If your history is the thing it holds back, keep looking.</p>
+          </li>
+        </ol>
+        <p class="note">One more check for privacy-minded people: read the privacy page. Pulse only uses cookieless, aggregate page counts on changelinglabs.com; there are no accounts and no personal tracking.</p>
+      </section>
+
+      <section aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <details>
+          <summary>Is there a workout tracker that doesn't need an account?</summary>
+          <p>Yes. Pulse works without an account, indefinitely: logging, history, exports and the generated daily session are all available straight away. Optional cloud sync only starts if you sign in with an email code.</p>
+        </details>
+        <details>
+          <summary>Is Pulse free, or is there a subscription?</summary>
+          <p>Pulse is free with no ads and no paid tier. The code is on <a href="https://github.com/Changeling-Labs/pulse" rel="noopener noreferrer">GitHub</a> under the MIT licence.</p>
+        </details>
+        <details>
+          <summary>Where does Pulse keep my workout data?</summary>
+          <p>On your own device, in your browser's local database (IndexedDB). Nothing is sent to a server unless you turn on the optional cloud sync. You can export or back up everything at any time.</p>
+        </details>
+        <details>
+          <summary>Does Pulse work offline?</summary>
+          <p>Yes. After the first load the app is cached and keeps working with no signal. Install it to your home screen for the full app feel.</p>
+        </details>
+        <details>
+          <summary>Can I import my old workout log from another app?</summary>
+          <p>You can restore a full Pulse JSON backup from Settings. There is no importer for other apps' export formats — you can keep the old export as a file, or log your key lifts going forward.</p>
+        </details>
+        <details>
+          <summary>Can I use Pulse without installing anything?</summary>
+          <p>Yes. Open <a href="./">changelinglabs.com/pulse</a> in any modern browser and start. Installing is optional; it just adds the app icon and full offline start.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="cta-title">
+        <div class="cta-box">
+          <h2 id="cta-title">Open Pulse — free, no account, works offline.</h2>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./">Open Pulse</a>
+            <a class="btn btn-ghost" href="https://github.com/Changeling-Labs/pulse" rel="noopener noreferrer">Read the source</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p><a href="https://changelinglabs.com/">More free, local-first apps from Changeling Labs</a></p>
+      <p><a href="../privacy.html">Privacy Policy</a> · <a href="about.html">About Pulse</a> · <a href="../blog/no-accounts.html">Why our apps don't have accounts</a></p>
+    </footer>
+  </div>
+
+<script>
+  // Cookieless, aggregate analytics on the production domain only.
+  (function () {
+    var host = location.hostname;
+    if (host !== 'changelinglabs.com' && host !== 'www.changelinglabs.com') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://changelinglabs.goatcounter.com/count');
+    s.setAttribute('data-goatcounter-settings', '{"allow_local":false}');
+    document.head.appendChild(s);
+  })();
+</script>
+</body>
+</html>
