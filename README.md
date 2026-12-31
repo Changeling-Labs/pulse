@@ -6,7 +6,7 @@ Pulse is a local-first health app for the three habits that change healthspan: *
 
 **Try it:** https://changelinglabs.com/pulse/ · **Install:** open it in your browser and add it to your home screen. After the first load it works completely offline.
 
-Status: shipped and actively developed — **v2.28.1**, 310 tests, Lighthouse 95/100/100 (zoom is intentionally disabled for app-like gestures). MIT licensed.
+Status: shipped and actively developed — **v2.28.2**, 310 tests, Lighthouse 95/100/100 (zoom is intentionally disabled for app-like gestures). MIT licensed.
 
 ## Why people use it
 
