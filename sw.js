@@ -1,4 +1,4 @@
-const CACHE = 'pulse-v44';
+const CACHE = 'pulse-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,7 @@ const ASSETS = [
   './js/fuel.js',
   './js/recover.js',
   './js/insights.js',
+  './js/share.js',
   './js/trends.js',
   './js/exports.js',
   './js/download.js',

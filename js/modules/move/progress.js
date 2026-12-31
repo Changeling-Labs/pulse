@@ -16,6 +16,8 @@ import {
   weeklyBodyweight, weeklyValues, latestWeight, weightChange,
 } from '../../trends.js';
 import { METRICS, formatMetric } from '../../recover.js';
+import { weekSeries } from '../../insights.js';
+import { weekShareText } from '../../share.js';
 
 const PR_METRIC_LABEL = { timed: 'Best time', distance: 'Best distance', output: 'Best output' };
 const WINDOW_LABEL = { '90': 'Last 3 months', '180': 'Last 6 months', '365': 'Last year', 'all': 'All time' };
@@ -40,6 +42,14 @@ function viewSwitch(view) {
     <div class="range-toggle progress-seg" role="tablist" aria-label="Progress view">
       <button role="tab" aria-selected="${view === 'records'}" class="${view === 'records' ? 'active' : ''}" onclick="setProgressView('records')">Records</button>
       <button role="tab" aria-selected="${view === 'trends'}" class="${view === 'trends' ? 'active' : ''}" onclick="setProgressView('trends')">Trends</button>
+    </div>`;
+}
+
+// A one-tap "Share this week" sits under the view switch in both views.
+function shareRowHtml() {
+  return `
+    <div class="share-row">
+      <button type="button" class="btn btn-ghost" onclick="shareThisWeek()">Share this week</button>
     </div>`;
 }
 
@@ -372,7 +382,7 @@ async function renderTrends(el, seg) {
 // ── Tab ────────────────────────────────────────────────────
 async function renderProgress(el) {
   const view = state.progressView === 'trends' ? 'trends' : 'records';
-  const seg = viewSwitch(view);
+  const seg = viewSwitch(view) + shareRowHtml();
 
   if (view === 'trends') {
     await renderTrends(el, seg);
@@ -398,6 +408,25 @@ window.setPRWindow = async function(val) {
   state.prWindow = val;
   await setPref('prWindow', val);
   renderTab('progress');
+};
+
+window.shareThisWeek = async function() {
+  const [sets, recoveryLogs] = await Promise.all([getSets(), getRecoveryLogs()]);
+  const week = weekSeries(sets, recoveryLogs, 1, localDateStr(), { includeCurrent: true })[0];
+  const text = weekShareText(week, { unit: state.unit });
+  if (!text) { alert('Nothing to share yet — log a set or a check-in this week first.'); return; }
+  const url = 'https://changelinglabs.com/pulse/';
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try { await navigator.share({ title: 'Pulse', text, url }); return; } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text + ' ' + url);
+    alert('Copied to clipboard — paste it anywhere.');
+  } catch (e) {
+    alert(text + ' ' + url);
+  }
 };
 
 registerTab('progress', { title: 'Progress', render: renderProgress });

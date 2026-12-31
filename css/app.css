@@ -2217,6 +2217,9 @@ body.interval-active { overflow: hidden; }
 
 .progress-range { margin-bottom: 12px; }
 
+/* Share this week: a quiet ghost button under the view switch. */
+.share-row { display: flex; justify-content: flex-end; margin: -4px 0 12px; }
+
 .stat-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stat-val.sm { font-size: 20px; }
 
