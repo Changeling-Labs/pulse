@@ -112,12 +112,12 @@ function scenario(counts, { endDate = '2026-11-06' } = {}) {
       restingHr: 50 + count * 0.5,
     });
   });
-  return { sets, recovery };
+  return { sets, recovery, endDate };
 }
 
 test('buildInsight splits weeks at the median and averages each side', () => {
-  const { sets, recovery } = scenario([4, 8, 12, 16, 20, 24]);
-  const insight = buildInsight(sets, recovery, { weeks: 12, endDate: '2026-11-06' });
+  const { sets, recovery, endDate } = scenario([4, 8, 12, 16, 20, 24]);
+  const insight = buildInsight(sets, recovery, { weeks: 12, endDate });
 
   assert.equal(insight.ok, true);
   assert.equal(insight.medianSets, 14);
@@ -134,8 +134,8 @@ test('buildInsight splits weeks at the median and averages each side', () => {
 });
 
 test('buildInsight reports correlations and plain-language lines', () => {
-  const { sets, recovery } = scenario([4, 8, 12, 16, 20, 24]);
-  const insight = buildInsight(sets, recovery);
+  const { sets, recovery, endDate } = scenario([4, 8, 12, 16, 20, 24]);
+  const insight = buildInsight(sets, recovery, { endDate });
   assert.equal(insight.correlations.soreness, 1);
   assert.equal(insight.correlations.sleep, -1);
   assert.equal(insight.correlations.restingHr, 1);
@@ -149,32 +149,32 @@ test('buildInsight reports correlations and plain-language lines', () => {
 });
 
 test('buildInsight refuses to guess with fewer than four eligible weeks', () => {
-  const { sets, recovery } = scenario([10, 20, 30]);
-  const insight = buildInsight(sets, recovery);
+  const { sets, recovery, endDate } = scenario([10, 20, 30]);
+  const insight = buildInsight(sets, recovery, { endDate });
   assert.equal(insight.ok, false);
   assert.equal(insight.weeksNeeded, MIN_WEEKS - 3);
   assert.match(insight.reason, /at least 4/);
 });
 
 test('buildInsight ignores weeks without check-ins when counting', () => {
-  const { sets } = scenario([10, 20, 30, 40]);
-  const insight = buildInsight(sets, []);
+  const { sets, endDate } = scenario([10, 20, 30, 40]);
+  const insight = buildInsight(sets, [], { endDate });
   assert.equal(insight.ok, false);
   assert.equal(insight.eligible.length, 0);
 });
 
 test('buildInsight declines to split identical weeks', () => {
-  const { sets, recovery } = scenario([10, 10, 10, 10]);
-  const insight = buildInsight(sets, recovery);
+  const { sets, recovery, endDate } = scenario([10, 10, 10, 10]);
+  const insight = buildInsight(sets, recovery, { endDate });
   assert.equal(insight.ok, false);
   assert.match(insight.reason, /almost identical/);
 });
 
 test('sleep that barely moves is described as barely moving', () => {
-  const { sets, recovery } = scenario([4, 8, 12, 16, 20, 24]);
+  const { sets, recovery, endDate } = scenario([4, 8, 12, 16, 20, 24]);
   // Flatten sleep and drop the other markers; the split stays valid.
   for (const log of recovery) { log.sleepHours = 7; delete log.soreness; delete log.restingHr; }
-  const insight = buildInsight(sets, recovery);
+  const insight = buildInsight(sets, recovery, { endDate });
   assert.equal(insight.ok, true);
   assert.equal(insight.correlations.sleep, null);            // no variance
   assert.match(insight.lines.join(' '), /barely changed/);
